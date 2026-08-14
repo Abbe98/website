@@ -18,7 +18,7 @@
 						<div class="move-away">
 								<div class="expand-mobile">
 										<h2 class="m0 expand-mobile">Agencies</h2>
-										<input id="filter-input" type="text" placeholder="Search" aria-label="Search/filter table" class="need-js expand-mobile"/>
+										<input id="filter-input" type="text" placeholder="Search" aria-label="Search/filter table" aria-controls="mainOrgTable" class="need-js expand-mobile"/>
 								</div>
 								<a id="download" download="{{ .name }}.tsv" href="#" class="btn need-js expand-mobile">Download (as TSV)</a>
 						</div>
@@ -29,13 +29,16 @@
 {{- $topic := .class -}}
 
     <table class="container js-sort-table">
-        <tr>
-          <th>Name</th>
-          <th  class="js-sort-none">Platforms</th>
-          <th>Type</th>
-          <th>Country</th>
-        </tr>
+        <thead>
+            <tr>
+              <th>Name</th>
+              <th  class="js-sort-none">Platforms</th>
+              <th>Type</th>
+              <th>Country</th>
+            </tr>
+        </thead>
 
+        <tbody id="mainOrgTable">
         {{- range $countries -}}
             {{- $country := .safeName.String -}}
             {{- $countryLabel := .name.String -}}
@@ -51,6 +54,7 @@
                 {{- end -}}
             {{- end -}}
         {{- end -}}
+        </tbody>
     </table>
 </main>
 {{ end }}
@@ -60,8 +64,7 @@
 const dataTable = document.querySelector('table');
 
 let tsv = '"Name"\t"Govdirectory URL"\t"Type"\t"Website"\n';
-Array.from(dataTable.children[0].children).forEach((row, index) => {
-    if (index === 0) return; // header
+Array.from(dataTable.tBodies[0].rows).forEach((row) => {
     const name = row.children[0].innerText;
     const qid = row.children[0].firstChild.href;
     const type = row.children[2].innerText;
@@ -80,16 +83,7 @@ Array.from(dataTable.children[0].children).forEach((row, index) => {
 
 const downloadElm = document.querySelector('#download');
 downloadElm.href = window.URL.createObjectURL(new Blob([tsv], { type: 'text/tsv' }));
-
-var filterInput = document.querySelector('#filter-input');
-var tbody = document.querySelector('tbody');
-filterInput.addEventListener('input', function(e) {
-    Array.from(tbody.rows).forEach(function(row) {
-        var textContent = row.textContent.toLowerCase();
-        var filter = e.target.value.toLowerCase();
-        row.style.display = textContent.includes(filter) ? '' : 'none';
-    });
-});
 </script>
+<script src="/table-filter.js"></script>
 <script src="/thirdparty/sort-table/sort-table.js"></script>
 {{ end }}
